@@ -1,1 +1,1 @@
-window.VAULT_ORIGIN = "https://nil-stands-regular-hello.trycloudflare.com";
+window.VAULT_ORIGIN = "https://wonder-slot-healthcare-insight.trycloudflare.com";
