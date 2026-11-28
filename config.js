@@ -1,1 +1,1 @@
-window.VAULT_ORIGIN = "https://formats-amy-bus-supreme.trycloudflare.com";
+window.VAULT_ORIGIN = "https://nil-stands-regular-hello.trycloudflare.com";
