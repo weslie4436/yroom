@@ -1,1 +1,1 @@
-window.VAULT_ORIGIN = "https://wonder-slot-healthcare-insight.trycloudflare.com";
+window.VAULT_ORIGIN = "https://dose-workflow-checklist-touring.trycloudflare.com";
