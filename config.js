@@ -1,1 +1,1 @@
-window.VAULT_ORIGIN = "https://delete-assistant-travesti-shade.trycloudflare.com";
+window.VAULT_ORIGIN = "https://feels-newsletter-nasa-tech.trycloudflare.com";
