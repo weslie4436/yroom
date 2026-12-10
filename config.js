@@ -1,1 +1,1 @@
-window.VAULT_ORIGIN = "https://relevance-plc-stop-oriented.trycloudflare.com";
+window.VAULT_ORIGIN = "https://photograph-reduction-traffic-employers.trycloudflare.com";
