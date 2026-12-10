@@ -1,1 +1,1 @@
-window.VAULT_ORIGIN = "https://york-computational-risks-keyboard.trycloudflare.com";
+window.VAULT_ORIGIN = "https://musicians-thursday-instances-wave.trycloudflare.com";
