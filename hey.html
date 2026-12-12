@@ -5,30 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
 <script>
 (function () {
-  function bounceToReader() {
-    try {
-      var raw = sessionStorage.getItem("yroom.reading");
-      if (!raw) return false;
-      var data = JSON.parse(raw);
-      if (!data || !data.book) return false;
-      window.__yroomPendingRead = data;
-      if (window.YRoomShelf && window.YRoomShelf.openSaved) {
-        window.YRoomShelf.openSaved(data);
-        return true;
-      }
-      return false;
-    } catch (e) {
-      return false;
-    }
-  }
-  bounceToReader();
-  window.addEventListener("pageshow", function (e) {
-    if (e.persisted) bounceToReader();
-  });
-})();
-</script>
-<script>
-(function () {
   function stopZoom(ev) { ev.preventDefault(); }
   document.addEventListener("gesturestart", stopZoom, { passive: false });
   document.addEventListener("gesturechange", stopZoom, { passive: false });
@@ -37,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="YRoom"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="theme-color" content="#fafafa"/>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
 <link rel="apple-touch-icon" href="./icons/y-180.png?v=5"/>
@@ -46,7 +22,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./app.css?v=22"/>
+<link rel="stylesheet" href="./app.css?v=24"/>
+<link rel="stylesheet" href="./desk/desk.css?v=4"/>
+<link rel="stylesheet" href="./desk/reader.css?v=3"/>
 <script src="./config.js?v=1797015336"></script>
 <script>
 (function () {
@@ -98,7 +76,7 @@
 </head>
 <body>
 <div class="blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-<div class="hall with-feed is-invite" id="hall">
+<div class="hall is-invite" id="hall">
   <div class="profile">
     <div class="subway-y" id="subway-y" aria-hidden="true">
       <svg viewBox="0 0 88 88">
@@ -140,129 +118,140 @@
       <div class="invite-wait-bar"></div>
     </div>
   </div>
-  <div class="stage-bg" id="stage-bg" hidden></div>
-  <div class="home-head" id="home-head" hidden>
-    <div class="cab-hud" id="cab-hud" hidden>
-      <div class="cab-wrap">
-        <div class="cab-cover">
-          <div class="cab-ring" aria-hidden="true"></div>
-          <div class="cab-face"><img id="face-img" alt="" src="./face-default.jpg?v=2"/><span class="cab-foil" aria-hidden="true"></span></div>
-          <div class="cab-mask" aria-hidden="true"></div>
-        </div>
-        <div id="album-settings" class="album-settings">
-          <button type="button" class="ins-icon settings-toggle" id="settingsToggle" aria-label="設定" aria-expanded="false">
-            <span class="ins-ring"></span>
-            <span class="ins-face">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 3.8l.6-1.3h3.6l.6 1.3 1.6.7 1.4-.5 2.5 2.5-.5 1.4.7 1.6 1.3.6v3.6l-1.3.6-.7 1.6.5 1.4-2.5 2.5-1.4-.5-1.6.7-.6 1.3h-3.6l-.6-1.3-1.6-.7-1.4.5-2.5-2.5.5-1.4-.7-1.6-1.3-.6v-3.6l1.3-.6.7-1.6-.5-1.4L6.6 4l1.4.5 1.6-.7z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/><circle cx="12" cy="11.9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-            </span>
-          </button>
-          <div class="settings-menu" id="settingsMenu" hidden role="menu">
-            <button type="button" class="settings-entry" data-job="cover" role="menuitem">
-              <span class="ins-icon job-icon" aria-hidden="true"><span class="ins-ring"></span><span class="ins-face"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8" width="17" height="11.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 8l1.4-2.4h5.2L16 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.6" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></span>
-              <span>更換頭像</span>
-            </button>
-            <button type="button" class="settings-entry" data-job="backdrop" role="menuitem">
-              <span class="ins-icon job-icon" aria-hidden="true"><span class="ins-ring"></span><span class="ins-face"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 16.2l4.2-4.6 3 3.2 2.2-2.4 3.6 3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="9.2" r="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></span>
-              <span>更換背景</span>
-            </button>
-            <button type="button" class="settings-entry" data-job="private" role="menuitem">
-              <span class="ins-icon job-icon" aria-hidden="true"><span class="ins-ring"></span><span class="ins-face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h10v15H7z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
-              <span>擷取私藏</span>
-            </button>
-            <button type="button" class="settings-entry" data-job="jobs" role="menuitem">
-              <span class="ins-icon job-icon" aria-hidden="true"><span class="ins-ring"></span><span class="ins-face"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="12" height="15" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 4.5h6v2.2H9z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 11h6M9 14.5h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
-              <span>工作佇列</span>
-            </button>
-          </div>
-        </div>
-      </div>
-      <p class="reader-name" id="reader-name">館主</p>
-    </div>
-    <div class="tag-board" id="tag-board">
-      <div class="mode-bar" id="mode-bar">
-        <button type="button" class="mode-btn" data-mode="fav" id="modeFav">最愛</button>
-        <button type="button" class="mode-btn is-on" data-mode="manga" id="modeBooks">漫畫</button>
-        <button type="button" class="mode-btn" data-mode="video" id="modeVideo">影片</button>
-        <button type="button" class="mode-btn" data-mode="drama" id="modeDrama">短劇</button>
-      </div>
-      <button type="button" class="ins-icon nav-back" id="shelf-back" hidden aria-label="返回書櫃">
-        <span class="ins-ring"></span>
-        <span class="ins-face">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5M8.5 12H20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-      </button>
-    </div>
-  </div>
-  <div class="feed" id="feed"></div>
 </div>
-<aside class="photo-rail" id="photo-rail" hidden aria-label="書櫃操作"></aside>
-<input id="cover-input" type="file" accept="image/*" hidden/>
-<input id="backdrop-input" type="file" accept="image/*" hidden/>
-<input id="book-cover-input" type="file" accept="image/*" hidden/>
-<div class="settings-catch" id="settingsCatch" hidden></div>
-<div class="batch-tag-mask" id="waitMask" hidden>
-  <div class="batch-tag-sheet is-wait" id="waitSheet">
-    <div class="batch-tag-head">
-      <p id="waitTitle">更換背景中</p>
-    </div>
-    <p class="wait-pct" id="waitPct">0%</p>
-    <div class="thinking-five" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-  </div>
+
+<div id="deskRoot" hidden>
+<div id="desk">
+  <div id="table"></div>
 </div>
-<div class="ask-mask" id="askMask" hidden>
-  <div class="ask-card" role="dialog" aria-modal="true">
-    <p id="askText"></p>
-    <div class="ask-actions">
-      <button type="button" class="ask-no" id="askNo">取消</button>
-      <button type="button" class="ask-yes" id="askYes">確認</button>
-    </div>
-  </div>
+
+<div id="deskWait" class="desk-wait">
+  <div class="thinking-five" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <p id="deskWaitText">正在把書搬上桌</p>
 </div>
-<div class="batch-tag-mask" id="actMask" hidden>
-  <div class="batch-tag-sheet" id="actSheet">
-    <div class="batch-tag-head">
-      <p id="actTitle">擷取私藏</p>
-      <button type="button" class="batch-tag-close" id="actClose" aria-label="關閉">×</button>
-    </div>
-    <div id="actBody">
-      <p>重掃全部收藏。已齊的本會跳過，只補缺頁與壞頁。</p>
-      <button type="button" class="tag-apply" id="actGo">
-        <span class="tag-apply-face">確認</span>
-      </button>
-    </div>
+
+<button type="button" class="desk-face" id="faceBtn" aria-label="設定" hidden>
+  <img id="faceImg" alt="" src="./face-default.jpg?v=2"/>
+</button>
+
+<div class="desk-bar" id="deskBar" hidden>
+  <button type="button" class="desk-pill" id="modeBtn">排上書櫃</button>
+  <div class="desk-find apple-row">
+    <input id="findInput" type="search" placeholder="找書" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"/>
   </div>
+  <button type="button" class="desk-pill" id="tossBtn">重灑</button>
 </div>
-<div class="home-install" id="home-install" hidden>
-  <p>請點底部分享，再選加入主畫面</p>
-  <button type="button" class="invite-go" id="home-installed">我已加入</button>
-</div>
-<div id="reader-layer" hidden>
-  <div id="reader-bridge">
-    <img id="reader-bridge-cover" alt="" hidden/>
-    <div id="reader-hint" hidden>
-      <div class="thinking-five" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <p class="read-wait">讀取中</p>
-    </div>
-  </div>
-  <button type="button" class="ins-icon nav-back" id="reader-back" aria-label="返回書櫃">
+
+<div id="fan" hidden>
+  <div id="fanDim"></div>
+  <button type="button" class="ins-icon nav-back desk-back" id="fanBack" aria-label="返回" title="返回">
     <span class="ins-ring"></span>
     <span class="ins-face">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5M8.5 12H20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </span>
   </button>
-  <iframe id="reader-frame" title="閱讀器" src="about:blank" allow="autoplay; fullscreen; encrypted-media"></iframe>
+  <p id="fanTitle"></p>
+  <div id="fanGrid"></div>
 </div>
-<div class="batch-tag-mask" id="jobsMask" hidden>
-  <div class="batch-tag-sheet" id="jobsSheet">
+
+<div class="batch-tag-mask" id="menuMask" hidden>
+  <div class="batch-tag-sheet" id="menuSheet">
     <div class="batch-tag-head">
-      <p>工作佇列</p>
-      <button type="button" class="batch-tag-close" id="jobsClose" aria-label="關閉">×</button>
+      <p id="menuName">設定</p>
+      <button type="button" class="batch-tag-close" id="menuClose" aria-label="關閉">×</button>
     </div>
-    <div id="jobsBody"></div>
+    <p class="sheet-label">桌面</p>
+    <div class="swatches" id="deskSkins"></div>
   </div>
 </div>
+
+<div id="reader" hidden>
+  <div id="rdStage">
+    <div class="rd-pane" data-slot="prev"></div>
+    <div class="rd-pane" data-slot="cur"></div>
+    <div class="rd-pane" data-slot="next"></div>
+  </div>
+  <div id="rdWait" hidden>
+    <div class="thinking-five" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div id="rdTop" class="rd-chrome">
+    <button type="button" class="ins-icon nav-back" id="rdBack" aria-label="返回書櫃">
+      <span class="ins-ring"></span>
+      <span class="ins-face">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5M8.5 12H20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </button>
+    <p id="rdTitle"></p>
+    <button type="button" class="ins-icon" id="rdMark" aria-label="書籤" aria-pressed="false">
+      <span class="ins-ring"></span>
+      <span class="ins-face">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h10v15l-5-3.6-5 3.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </span>
+    </button>
+    <button type="button" class="ins-icon" id="rdGear" aria-label="設定">
+      <span class="ins-ring"></span>
+      <span class="ins-face">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 3.8l.6-1.3h3.6l.6 1.3 1.6.7 1.4-.5 2.5 2.5-.5 1.4.7 1.6 1.3.6v3.6l-1.3.6-.7 1.6.5 1.4-2.5 2.5-1.4-.5-1.6.7-.6 1.3h-3.6l-.6-1.3-1.6-.7-1.4.5-2.5-2.5.5-1.4-.7-1.6-1.3-.6v-3.6l1.3-.6.7-1.6-.5-1.4L6.6 4l1.4.5 1.6-.7z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/><circle cx="12" cy="11.9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      </span>
+    </button>
+  </div>
+  <div id="rdBottom" class="rd-chrome">
+    <div id="rdPeek" hidden><div id="rdPeekBox"><img id="rdPeekImg" alt=""/></div><span id="rdPeekNum"></span></div>
+    <input id="rdSlider" type="range" min="1" max="1" value="1" aria-label="頁數"/>
+    <p id="rdCount"></p>
+  </div>
+</div>
+
+<div class="batch-tag-mask" id="rdSetMask" hidden>
+  <div class="batch-tag-sheet" id="rdSetSheet">
+    <div class="batch-tag-head">
+      <p>閱讀設定</p>
+      <button type="button" class="batch-tag-close" id="rdSetClose" aria-label="關閉">×</button>
+    </div>
+    <p class="sheet-label">底色</p>
+    <div class="swatches" id="rdThemes"></div>
+    <label class="ask-skip">
+      <span>橫放時雙頁</span>
+      <input id="rdDouble" type="checkbox" role="switch"/>
+      <span class="ask-sw"></span>
+    </label>
+    <label class="ask-skip">
+      <span>自動找書縫</span>
+      <input id="rdGutter" type="checkbox" role="switch"/>
+      <span class="ask-sw"></span>
+    </label>
+    <div id="rdMarksWrap" hidden>
+      <p class="sheet-label">書籤</p>
+      <div class="chips" id="rdMarks"></div>
+    </div>
+  </div>
+</div>
+
+<div class="batch-tag-mask" id="rdEndMask" hidden>
+  <div class="batch-tag-sheet" id="rdEndSheet">
+    <div class="end-cover"><img id="rdEndCover" alt=""/></div>
+    <p class="end-copy">這本書看完了,很棒</p>
+    <button type="button" class="tag-apply" id="rdEndNext" hidden>
+      <span class="tag-apply-face">接下一集</span>
+    </button>
+    <button type="button" class="tag-apply" id="rdEndAgain">
+      <span class="tag-apply-face">重新閱讀</span>
+    </button>
+    <button type="button" class="ins-icon nav-back" id="rdEndHome" aria-label="返回書櫃" title="返回書櫃">
+      <span class="ins-ring"></span>
+      <span class="ins-face">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5M8.5 12H20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </button>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+</div>
+
 <script src="./gate.js?v=10"></script>
 <script src="./hey.js?v=8"></script>
-<script src="./shelf.js?v=1"></script>
+<script src="./shelf.js?v=2"></script>
 </body>
 </html>
