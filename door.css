@@ -1,0 +1,225 @@
+/* 數字門2「上鎖的書」: a closed book with a brass lock, lying on the same desk the books land on. */
+
+html.need-gate, html.need-gate body { background: #a87c50; }
+
+.hall.door2 {
+  --gate-key: 62px;
+  --gate-gap-x: 24px;
+  --gate-gap-y: 12px;
+  --book-h: min(31dvh, 250px);
+  --brass-hi: #f8e6ae;
+  --brass: #cfa851;
+  --brass-lo: #8a6521;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  min-height: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  justify-content: center;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(92deg, rgba(60, 34, 12, 0.05) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(88deg, rgba(255, 236, 200, 0.05) 0 3px, transparent 3px 17px),
+    linear-gradient(180deg, #c39a6b 0%, #b0834f 55%, #a47645 100%);
+  transition: opacity 0.45s ease 0.75s, visibility 0s linear 1.2s;
+}
+.hall.door2::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 30%, rgba(255, 244, 220, 0.24), transparent 60%),
+    radial-gradient(ellipse at 50% 112%, rgba(40, 20, 5, 0.38), transparent 60%);
+}
+.hall.door2 .profile {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 0;
+  justify-content: center;
+  /* sit a little above the middle, where the thumb reaches the keys comfortably */
+  transform: translateY(-2.5dvh);
+}
+
+/* ---- the book ---- */
+.lockbook {
+  position: relative;
+  height: var(--book-h);
+  aspect-ratio: 0.7;
+  transform: rotate(-3deg);
+  perspective: 900px;
+  filter: drop-shadow(0 16px 14px rgba(40, 20, 5, 0.45));
+}
+.lb-pages {
+  position: absolute;
+  inset: 2% 3% 2% 1.5%;
+  border-radius: 3px 4px 4px 3px;
+  background:
+    repeating-linear-gradient(90deg, rgba(120, 100, 70, 0.22) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #efe6d0, #fbf6e9 30%, #f4ecd8);
+}
+.lb-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px 4px 4px 5px;
+  transform-origin: 100% 50%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.14), transparent 55%),
+    linear-gradient(100deg, #0d4a2a 0%, #0f5a33 45%, #0a3f24 88%, #062c18 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset -9px 0 10px -6px rgba(0, 0, 0, 0.55);
+  transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1) 0.28s;
+  backface-visibility: hidden;
+}
+.lb-cover::before {
+  content: "";
+  position: absolute;
+  inset: 7% 12% 7% 8%;
+  border: 1.5px solid rgba(207, 168, 81, 0.5);
+  border-radius: 3px;
+}
+.lb-strap {
+  position: absolute;
+  left: -2%;
+  top: 50%;
+  width: 46%;
+  height: 13%;
+  transform: translateY(-50%);
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #3a2414, #5a3a20 45%, #2e1c0f);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
+}
+.lb-lock {
+  position: absolute;
+  left: 30%;
+  top: 50%;
+  width: 26%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-radius: 22%;
+  background: radial-gradient(circle at 35% 28%, var(--brass-hi), var(--brass) 55%, var(--brass-lo));
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 -2px 3px rgba(80, 50, 10, 0.5);
+}
+.lb-hole {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20%;
+  height: 34%;
+  transform: translate(-50%, -42%);
+  background: #2c1c08;
+  clip-path: polygon(50% 0, 78% 8%, 92% 30%, 78% 52%, 68% 58%, 78% 100%, 22% 100%, 32% 58%, 22% 52%, 8% 30%, 22% 8%);
+}
+.lb-shackle {
+  position: absolute;
+  left: 18%;
+  bottom: 86%;
+  width: 64%;
+  height: 52%;
+  border: 0.42em solid var(--brass);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+  font-size: calc(var(--book-h) * 0.045);
+  box-sizing: border-box;
+  transform-origin: 100% 100%;
+  filter: brightness(0.92);
+  transition: transform 0.26s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* ---- status, dots, keys ---- */
+.hall.door2 .status {
+  margin: 14px 0 0;
+  min-height: 1.4em;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff4dc;
+  text-shadow: 0 1px 3px rgba(40, 20, 5, 0.6);
+}
+.hall.door2 .status:empty { min-height: 0; margin-top: 6px; }
+.hall.door2 .invite-hey {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.hall.door2 .invite-safari { color: #fff4dc; }
+.hall.door2 .gate-dots { gap: 11px; margin-top: 14px; min-height: 14px; }
+.hall.door2 .gate-dots span {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  background: radial-gradient(circle at 50% 60%, #6d4a22, #3d260f);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 236, 200, 0.35);
+}
+.hall.door2 .gate-dots span.is-on {
+  background: radial-gradient(circle at 35% 30%, #fff3bf, #ffc20e 55%, #b98205);
+  box-shadow: 0 0 8px rgba(255, 194, 14, 0.75), 0 1px 0 rgba(255, 236, 200, 0.35);
+}
+.hall.door2 .gate-pad { margin-top: 3.2dvh; }
+.hall.door2 .gate-key {
+  border: 0;
+  padding: 0;
+  font-size: 27px;
+  font-weight: 600;
+  color: #4a3208;
+  text-shadow: 0 1px 0 rgba(255, 240, 190, 0.7);
+  background: radial-gradient(circle at 34% 26%, var(--brass-hi), var(--brass) 56%, var(--brass-lo));
+  box-shadow: 0 4px 0 #6b4d16, 0 7px 9px rgba(40, 20, 5, 0.45), inset 0 -2px 4px rgba(90, 60, 10, 0.45);
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.hall.door2 .gate-key:active {
+  transform: translateY(3px);
+  background: radial-gradient(circle at 34% 26%, #ecd798, #c19a45 56%, var(--brass-lo));
+  box-shadow: 0 1px 0 #6b4d16, 0 2px 4px rgba(40, 20, 5, 0.45), inset 0 2px 4px rgba(90, 60, 10, 0.5);
+}
+.hall.door2 .gate-del {
+  font-size: 19px;
+  color: #fff4dc;
+  text-shadow: 0 1px 3px rgba(40, 20, 5, 0.6);
+  background: transparent;
+  box-shadow: none;
+}
+.hall.door2 .gate-del:active { background: rgba(40, 20, 5, 0.18); box-shadow: none; transform: none; }
+.hall.door2 .invite-wait { margin-top: 20px; color: #fff4dc; }
+
+/* wrong code: the book rattles with the dots */
+.hall.door2:has(.gate-dots.is-bad) .lockbook { animation: lockbook-rattle 0.4s ease; }
+@keyframes lockbook-rattle {
+  0%, 100% { transform: rotate(-3deg); }
+  20% { transform: rotate(-6deg) translateX(-7px); }
+  40% { transform: rotate(0deg) translateX(7px); }
+  60% { transform: rotate(-5deg) translateX(-4px); }
+  80% { transform: rotate(-1.5deg) translateX(4px); }
+}
+
+/* right code: lock springs, cover swings open, the desk underneath takes over */
+.hall.door2.is-open { opacity: 0; visibility: hidden; pointer-events: none; }
+.hall.door2.is-open .lb-shackle { transform: rotate(38deg) translateY(-12%); }
+.hall.door2.is-open .lb-cover { transform: rotateY(155deg); }
+.hall.door2.is-open .invite-wait,
+.hall.door2.is-open .status { opacity: 0; transition: opacity 0.2s ease; }
+
+/* short screens and phones lying on their side */
+@media (max-height: 640px) {
+  .hall.door2 { --gate-key: 52px; --gate-gap-y: 8px; --gate-gap-x: 20px; --book-h: 26dvh; }
+  .hall.door2 .gate-key { font-size: 23px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .hall.door2 .profile { flex-direction: row; justify-content: center; gap: 7vw; }
+  .hall.door2 { --book-h: 62dvh; --gate-key: 46px; --gate-gap-y: 6px; }
+  .hall.door2 .status { position: absolute; left: 0; right: 0; bottom: -4px; }
+  .hall.door2 .gate-pad { margin-top: 10px; }
+  .hall.door2 .invite-panel { width: auto; margin: 0; }
+}
+.kb-up .hall.door2 { height: auto; max-height: none; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hall.door2, .lb-cover, .lb-shackle { transition-duration: 0.01s; transition-delay: 0s; }
+  .hall.door2:has(.gate-dots.is-bad) .lockbook { animation: none; }
+}

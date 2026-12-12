@@ -69,31 +69,6 @@ html, body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC",
     "Microsoft JhengHei", sans-serif;
 }
-.blobs {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.blobs[hidden] {
-  display: none !important;
-}
-.blobs span {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(72px);
-  opacity: 0.42;
-  animation: blob-float 22s ease-in-out infinite;
-}
-.blobs span:nth-child(1) { width: 58vw; height: 58vw; left: -18vw; top: -12vh; background: var(--ring-2); }
-.blobs span:nth-child(2) { width: 52vw; height: 52vw; right: -16vw; top: 8vh; background: var(--ring-3); animation-delay: -7s; }
-.blobs span:nth-child(3) { width: 48vw; height: 48vw; left: 12vw; bottom: -18vh; background: var(--ring-4); animation-delay: -13s; }
-.blobs span:nth-child(4) { width: 40vw; height: 40vw; right: 6vw; bottom: 4vh; background: var(--ring-5); animation-delay: -3s; }
-@keyframes blob-float {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(5%, 8%) scale(1.08); }
-}
 .hall {
   position: relative;
   z-index: 1;
@@ -151,11 +126,6 @@ html, body {
   display: none !important;
 }
 .profile { text-align: center; }
-.subway-y {
-  width: 88px;
-  height: 88px;
-  margin: 0 auto 12px;
-}
 .hall.is-invite .profile {
   width: 100%;
   min-height: 100vh;
@@ -167,29 +137,12 @@ html, body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
   box-sizing: border-box;
 }
-.hall.is-invite .subway-y {
-  width: 48px;
-  height: 48px;
-  margin: 0 auto 4px;
-}
-.hall.is-invite h1.brand {
-  font-size: 22px;
-}
 .hall.is-invite .status {
   margin: 0;
   min-height: 0;
 }
 .hall.is-invite .status:empty {
   display: none;
-}
-.subway-y svg { width: 100%; height: 100%; display: block; }
-h1.brand {
-  margin: 0;
-  font-family: Unbounded, "Segoe UI", sans-serif;
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--rose);
 }
 .status { margin: 22px 0 0; min-height: 1.5em; font-size: 15px; color: var(--mute); }
 html.need-gate #invite-wait { display: none !important; }
@@ -603,9 +556,6 @@ label { display: block; margin: 18px 0 8px; color: var(--mute); text-align: left
 .ask-mask[hidden] {
   display: none !important;
 }
-.kb-up .blobs {
-  display: none;
-}
 .kb-up .hall.is-invite {
   justify-content: flex-start;
   min-height: 0;
@@ -615,9 +565,6 @@ label { display: block; margin: 18px 0 8px; color: var(--mute); text-align: left
   -webkit-overflow-scrolling: touch;
   padding-top: calc(8px + env(safe-area-inset-top, 0px));
   padding-bottom: 8px;
-}
-.kb-up .hall.is-invite .subway-y {
-  display: none;
 }
 .kb-up .batch-tag-mask {
   top: var(--vv-top, 0px);
@@ -632,6 +579,5 @@ label { display: block; margin: 18px 0 8px; color: var(--mute); text-align: left
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .thinking-five span, .blobs span, button.tag-apply::before { animation: none; }
 }
 

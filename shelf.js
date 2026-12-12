@@ -9,21 +9,23 @@
     location.reload();
   };
 
-  function enter() {
+  function enter(fromGate) {
     if (started) return;
     started = true;
     var hall = document.getElementById("hall");
-    if (hall) hall.style.display = "none";
-    var blobs = document.querySelector(".blobs");
-    if (blobs) blobs.style.display = "none";
+    if (hall && fromGate === true) {
+      // the lock springs and the cover swings open while the desk loads underneath
+      hall.classList.add("is-open");
+      setTimeout(function () { hall.style.display = "none"; }, 1400);
+    } else if (hall) {
+      hall.style.display = "none";
+    }
     document.body.classList.add("desk-page");
-    var tint = document.querySelector('meta[name="theme-color"]');
-    if (tint) tint.setAttribute("content", "#a87c50");
     document.getElementById("deskRoot").hidden = false;
     import("./desk/js/main.js?v=6");
   }
 
-  window.YRoomShelf = { enterAfterGate: enter };
+  window.YRoomShelf = { enterAfterGate: function () { enter(true); } };
   if (window.YROOM_NEED_GATE) return;
   if (window.YRoomGate && window.YRoomGate.currentKey()) enter();
   else if (window.YRoomDoor && window.YRoomDoor.open) window.YRoomDoor.open();

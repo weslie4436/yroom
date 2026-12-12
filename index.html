@@ -14,17 +14,15 @@
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="YRoom"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="theme-color" content="#fafafa"/>
+<meta name="theme-color" content="#b98a5a"/>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
 <link rel="apple-touch-icon" href="./icons/y-180.png?v=5"/>
 <link rel="icon" type="image/png" href="./icons/y-180.png?v=5"/>
 <title>YRoom</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./app.css?v=24"/>
+<link rel="stylesheet" href="./app.css?v=25"/>
 <link rel="stylesheet" href="./desk/desk.css?v=4"/>
 <link rel="stylesheet" href="./desk/reader.css?v=3"/>
+<link rel="stylesheet" href="./door.css?v=1"/>
 <script src="./config.js?v=1797015336"></script>
 <script>
 (function () {
@@ -75,24 +73,15 @@
 </script>
 </head>
 <body>
-<div class="blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-<div class="hall is-invite" id="hall">
+<div class="hall is-invite door2" id="hall">
   <div class="profile">
-    <div class="subway-y" id="subway-y" aria-hidden="true">
-      <svg viewBox="0 0 88 88">
-        <defs>
-          <radialGradient id="yr-glow" cx="56%" cy="50%" r="38%">
-            <stop offset="0%" stop-color="#ffc20e" stop-opacity="0.32"/>
-            <stop offset="100%" stop-color="#14110e" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="88" height="88" rx="20" fill="#14110e"/>
-        <rect width="88" height="88" rx="20" fill="url(#yr-glow)"/>
-        <path d="M34 26 L34 62 L66 44 Z" fill="#ffc20e" stroke="#ffc20e" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-        <rect x="30" y="24" width="6.5" height="40" rx="3.25" fill="#00843d"/>
-      </svg>
+    <div class="lockbook" aria-hidden="true">
+      <div class="lb-pages"></div>
+      <div class="lb-cover">
+        <div class="lb-strap"></div>
+        <div class="lb-lock"><span class="lb-shackle"></span><span class="lb-hole"></span></div>
+      </div>
     </div>
-    <h1 class="brand">YRoom</h1>
     <p class="status" id="status"></p>
     <div class="invite-panel" id="invite-panel">
       <p class="invite-hey" id="invite-hey">請輸入密碼</p>
@@ -252,6 +241,6 @@
 
 <script src="./gate.js?v=10"></script>
 <script src="./hey.js?v=8"></script>
-<script src="./shelf.js?v=2"></script>
+<script src="./shelf.js?v=3"></script>
 </body>
 </html>
