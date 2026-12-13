@@ -234,7 +234,7 @@
       col.disabled = true;
       post("/api/discover/collect", { ids: ids }).then(function () {
         col.textContent = "已下單 ✓";
-        toast("收到：會按站上愛心並開始下載（" + ids.length + " 本）");
+        toast("收到，開始進貨（" + ids.length + " 本）"); watchStock(true);
       }).catch(function (err) { col.disabled = false; toast("沒成功：" + err.message); });
       return;
     }
@@ -253,6 +253,30 @@
       }).catch(function (err) { hv.disabled = false; toast("沒成功：" + err.message); });
     }
   });
+
+  // Restock progress: one line at the bottom while the worker downloads.
+  var stockEl = document.getElementById("stock");
+  var stockTimer = 0;
+  function watchStock(justOrdered) {
+    clearTimeout(stockTimer);
+    get("/api/discover/status").then(function (s) {
+      var c = (s && s.collect) || {};
+      var q = (s && s.queue) || {};
+      var left = q.pending || 0;
+      var busy = left > 0 || c.state === "running" || c.state === "waiting";
+      if (busy) {
+        stockEl.textContent = "進貨中：還剩 " + (left || c.left || "?") + " 本" + (c.done ? "，這輪已進 " + c.done + " 本" : "");
+        stockEl.className = "on";
+        stockTimer = setTimeout(watchStock, 6000);
+      } else if (stockEl.className === "on" || justOrdered) {
+        var failed = c.failed || 0;
+        stockEl.textContent = "進貨完成：" + (c.done || 0) + " 本已上書桌" + (failed ? "，" + failed + " 本失敗" : "");
+        stockEl.className = "on";
+        stockTimer = setTimeout(function () { stockEl.className = ""; }, 15000);
+      }
+    }).catch(function () { stockTimer = setTimeout(watchStock, 12000); });
+  }
+  watchStock(false);
 
   get("/api/discover/home").then(function (data) {
     home = data; render();

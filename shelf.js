@@ -23,7 +23,7 @@
     }
     document.body.classList.add("desk-page");
     document.getElementById("deskRoot").hidden = false;
-    import("./desk/js/main.js?v=8");
+    import("./desk/js/main.js?v=9");
   }
 
   window.YRoomShelf = { enterAfterGate: function () { enter(true); } };
