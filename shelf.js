@@ -3,6 +3,7 @@
   var started = false;
 
   window.DESK_ROOT = "./";
+  window.DESK_LINKS = [{ href: "./discover.html", label: "找新書" }];
   window.DESK_NS = "yroom";
   window.DESK_ON_DENIED = function () {
     try { sessionStorage.removeItem("yroom.gateOk"); } catch (e) {}
@@ -22,7 +23,7 @@
     }
     document.body.classList.add("desk-page");
     document.getElementById("deskRoot").hidden = false;
-    import("./desk/js/main.js?v=7");
+    import("./desk/js/main.js?v=8");
   }
 
   window.YRoomShelf = { enterAfterGate: function () { enter(true); } };
