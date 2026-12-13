@@ -135,10 +135,11 @@
       html += '<div class="group">' + home.parodies.map(function (p) { return sourceRow("parody", p); }).join("") + "</div>";
       if (!home.parodies.length) html += '<div class="note">你的收藏目前都是原創，沒有同人原作可列。</div>';
     } else if (tab === "topic") {
-      html += '<p class="hint">搜尋範圍是已收割的目錄（你收藏過的作者與原作）。空格＝同時要有。</p>';
-      html += '<div class="searchbar"><input id="q" placeholder="關鍵字，例：seishori 或 netorare"><button class="btn" id="qgo">找</button></div>';
+      html += '<p class="hint">搜尋範圍是已收割的目錄（你收藏過的作者與原作）。中文、英文標籤都可以，空格＝同時要有。</p>';
+      html += '<div class="searchbar"><input id="q" placeholder="例：肉便器、寢取、milf"><button class="btn" id="qgo">找</button></div>';
       html += '<div class="chips">' + home.topics.map(function (t) {
-        return '<button class="chip" data-q="' + esc(t.tags.join(" ")) + '">' + esc(t.tags.join(" × ")) + "</button>";
+        var label = (t.zh && t.zh.length ? t.zh : t.tags).join(" × ");
+        return '<button class="chip" data-q="' + esc(t.tags.join(" ")) + '">' + esc(label) + "</button>";
       }).join("") + "</div><div id=\"topicOut\"></div>";
     }
     main.innerHTML = html;
