@@ -76,6 +76,7 @@
     var badges = [];
     if (first.omnibus) badges.push('<span class="b gold">總集篇／完全版</span>');
     if (w.have_count) badges.push('<span class="b ok">已收藏 ' + w.have_count + "/" + w.cards.length + "</span>");
+    if (w.tossed_count) badges.push('<span class="b toss">丟過' + (w.cards.length > 1 ? " " + w.tossed_count + "/" + w.cards.length : "") + "</span>");
     if (w.any_chinese) {
       if (w.missing_chinese.length) badges.push('<span class="b warn">中文缺 ' + w.missing_chinese.join("、") + "</span>");
       else badges.push('<span class="b ok">中文齊全</span>');
@@ -107,7 +108,8 @@
     return (
       '<div class="work">' + coverImg(it.cover) +
       '<div class="body"><div class="title">' + esc(it.title) + "</div>" +
-      '<div class="badges">' + (it.rough ? '<span class="b mt">機翻</span>' : "") +
+      '<div class="badges">' + (it.tossed ? '<span class="b toss">丟過</span>' : "") +
+      (it.rough ? '<span class="b mt">機翻</span>' : "") +
       '<span class="b">' + it.pages + " 頁</span></div>" +
       '<div class="act"><button class="btn" data-collect="' + it.gid + '">收下</button></div></div></div>'
     );
