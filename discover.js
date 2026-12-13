@@ -1,14 +1,18 @@
-/* 延伸閱讀：作者櫃／主題櫃／同人櫃／新到。資料全部走保險庫 /api/discover/*。 */
+/* 找新書：一個搜尋框。沒搜尋時是捷徑＋新到；資料全部走保險庫 /api/discover/*。 */
 (function () {
   var G = window.YRoomGate;
   var KEY = G.currentKey();
   var main = document.getElementById("main");
   var crumb = document.getElementById("crumb");
   var backBtn = document.getElementById("back");
+  var qBox = document.getElementById("q");
   var THUMB_HOSTS = ["https://t1.nhentai.net", "https://t2.nhentai.net", "https://t3.nhentai.net", "https://t4.nhentai.net"];
+  var AUTHORS_SHOWN = 18;
   var home = null;
-  var tab = "author";
+  var query = "";                    // 搜尋中的字
   var view = { kind: "", name: "" }; // 進入某作者／原作時
+  var allAuthors = false;
+  var seq = 0;                       // 丟掉過期的回應
 
   if (!KEY) { location.href = "./"; return; }
 
@@ -51,16 +55,6 @@
     if (i < THUMB_HOSTS.length) { img.dataset.i = i; img.src = THUMB_HOSTS[i] + img.dataset.p; }
     else { var d = document.createElement("div"); d.className = "cover ph"; d.textContent = "封面"; img.replaceWith(d); }
   };
-
-  function setTab(t) {
-    tab = t; view = { kind: "", name: "" };
-    document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x.dataset.t === t); });
-    render();
-  }
-  document.getElementById("tabs").addEventListener("click", function (e) {
-    var t = e.target.closest(".tab"); if (t) setTab(t.dataset.t);
-  });
-  backBtn.addEventListener("click", function () { view = { kind: "", name: "" }; render(); });
 
   function volText(w) {
     if (!w.volumes.length) return "";
@@ -109,114 +103,124 @@
       '<div class="act">' + act + "</div></div></div>"
     );
   }
-
-  function sourceRow(kind, s) {
-    var sub = "你收了 " + s.owned + " 本";
-    if (s.fetched) sub += "・站上目錄 " + (s.uploads == null ? "?" : s.uploads) + " 筆";
-    else sub += "・目錄還沒收割";
+  function newCard(it) {
     return (
-      '<div class="row" data-open="' + kind + '" data-name="' + esc(s.name) + '">' +
-      "<div><b>" + esc(s.name) + "</b><div class=\"sub\">" + sub + "</div></div>" +
-      '<span class="go">' + (s.followed ? "追蹤中 ›" : "›") + "</span></div>"
+      '<div class="work">' + coverImg(it.cover) +
+      '<div class="body"><div class="title">' + esc(it.title) + "</div>" +
+      '<div class="badges">' + (it.rough ? '<span class="b mt">機翻</span>' : "") +
+      '<span class="b">' + it.pages + " 頁</span></div>" +
+      '<div class="act"><button class="btn" data-collect="' + it.gid + '">收下</button></div></div></div>'
     );
   }
+  function sourceChip(kind, s) {
+    return (
+      '<button class="chip' + (s.followed ? " star" : "") + '" data-open="' + kind + '" data-name="' + esc(s.name) + '">' +
+      esc(s.zh || s.name) + (s.followed ? " ★" : "") + "</button>"
+    );
+  }
+  function note(text) { return '<div class="note">' + esc(text) + "</div>"; }
+  function loading(text) { main.innerHTML = '<div class="spin">' + (text || "載入中…") + "</div>"; }
 
   function renderHome() {
-    if (!home) return;
     document.getElementById("libCount").textContent = "書庫 " + home.library + " 本";
     var html = "";
-    if (tab === "author") {
-      html += '<p class="hint">從你收藏過的作者進來；點一位看他的作品（各集、各版本已併好）。</p>';
-      html += '<div class="group">' + home.authors.map(function (a) { return sourceRow("artist", a); }).join("") + "</div>";
-      if (!home.authors.length) html += '<div class="note">書庫還沒有作者資料：先等最愛同步補完 site.json，再按下面「更新目錄」。</div>';
-      html += '<div class="note">目錄每天跟最愛同步一起更新；也可以 <button class="btn ghost" data-harvest>現在更新目錄</button></div>';
-    } else if (tab === "parody") {
-      html += '<p class="hint">依原作列出你收過同人的作品。</p>';
-      html += '<div class="group">' + home.parodies.map(function (p) { return sourceRow("parody", p); }).join("") + "</div>";
-      if (!home.parodies.length) html += '<div class="note">你的收藏目前都是原創，沒有同人原作可列。</div>';
-    } else if (tab === "topic") {
-      html += '<p class="hint">搜尋範圍是已收割的目錄（你收藏過的作者與原作）。中文、英文標籤都可以，空格＝同時要有。</p>';
-      html += '<div class="searchbar"><input id="q" placeholder="例：肉便器、寢取、milf"><button class="btn" id="qgo">找</button></div>';
-      html += '<div class="chips">' + home.topics.map(function (t) {
+    if (home.topics.length) {
+      html += '<div class="sec">你常收的主題</div><div class="chips">' + home.topics.map(function (t) {
         var label = (t.zh && t.zh.length ? t.zh : t.tags).join(" × ");
         return '<button class="chip" data-q="' + esc(t.tags.join(" ")) + '">' + esc(label) + "</button>";
-      }).join("") + "</div><div id=\"topicOut\"></div>";
+      }).join("") + "</div>";
     }
-    main.innerHTML = html;
-    var q = document.getElementById("q");
-    if (q) {
-      var go = function () { if (q.value.trim()) loadTopic(q.value.trim()); };
-      document.getElementById("qgo").addEventListener("click", go);
-      q.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+    if (home.authors.length) {
+      var list = allAuthors ? home.authors : home.authors.slice(0, AUTHORS_SHOWN);
+      html += '<div class="sec">你收過的作者</div><div class="chips">' +
+        list.map(function (a) { return sourceChip("artist", a); }).join("") +
+        (home.authors.length > AUTHORS_SHOWN && !allAuthors
+          ? '<button class="chip more" data-more>全部 ' + home.authors.length + " 位</button>" : "") + "</div>";
     }
-  }
-
-  function renderWorks(data) {
-    var head =
-      '<div class="group"><div class="group-head"><b>' + esc(data.name) + "</b>" +
-      '<span class="stats">站上 ' + data.uploads + " 筆上傳 → 併成 " + data.works.length + " 部作品</span>" +
-      '<button class="follow' + (data.followed ? " on" : "") + '" data-follow="' + esc(data.kind) + "|" + esc(data.name) + '">' +
-      (data.followed ? "追蹤中" : "追蹤") + "</button></div>";
-    var body = data.works.length
-      ? data.works.map(workCard).join("")
-      : '<div class="note">' + (data.fetched_at ? "站上沒有可列的作品。" : "這個目錄還沒收割；按首頁的「現在更新目錄」或等每日更新。") + "</div>";
-    main.innerHTML = head + body + "</div>" +
-      '<div class="note">排序：中文在前、新上傳在前。機翻只在沒有人工漢化時出現並標灰。</div>';
-    crumb.textContent = (data.kind === "artist" ? "作者：" : "原作：") + data.name;
-    backBtn.style.display = "inline-block";
-  }
-
-  function renderNew(data) {
-    var html = '<p class="hint">追蹤的作者／原作的新中文本（每日同步時更新；按了「收下」才會下載）。</p>';
-    if (!data.followed) html = '<p class="hint">你還沒追蹤任何作者／原作；先顯示目錄裡最新的中文本。到作者頁按「追蹤」。</p>';
-    if (!data.items.length) html += '<div class="note">目前沒有新到。</div>';
-    html += data.items.map(function (it) {
-      return (
-        '<div class="work">' + coverImg(it.cover) +
-        '<div class="body"><div class="title">' + esc(it.title) + "</div>" +
-        '<div class="badges">' + (it.rough ? '<span class="b mt">機翻</span>' : "") +
-        '<span class="b">' + it.pages + ' 頁</span>' +
-        it.sources.map(function (s) { return '<span class="b">' + esc(s) + "</span>"; }).join("") + "</div>" +
-        '<div class="act"><button class="btn" data-collect="' + it.gid + '">收下</button></div></div></div>'
-      );
-    }).join("");
+    if (home.parodies.length) {
+      html += '<div class="sec">你收過同人的原作</div><div class="chips">' +
+        home.parodies.map(function (p) { return sourceChip("parody", p); }).join("") + "</div>";
+    }
+    html += '<div class="sec" id="newHead">新到的中文本</div><div id="newOut"><div class="spin">載入中…</div></div>';
+    html += '<div class="note">目錄每天自動更新，只收你收過的作者與原作。<button class="btn ghost" data-harvest>現在更新</button></div>';
     main.innerHTML = html;
+    var mine = ++seq;
+    get("/api/discover/new").then(function (data) {
+      if (mine !== seq) return;
+      var out = document.getElementById("newOut");
+      if (!out) return;
+      document.getElementById("newHead").textContent = data.followed ? "追蹤對象的新中文本" : "新到的中文本";
+      out.innerHTML = data.items.length ? data.items.map(newCard).join("") : note("目前沒有新到。");
+    }).catch(function (e) {
+      var out = document.getElementById("newOut");
+      if (out && mine === seq) out.innerHTML = note(e.message);
+    });
   }
 
-  function loading() { main.innerHTML = '<div class="spin">載入中…</div>'; }
+  function renderSearch() {
+    loading("找書中…");
+    var mine = ++seq;
+    get("/api/discover/topic?q=" + encodeURIComponent(query)).then(function (data) {
+      if (mine !== seq) return;
+      main.innerHTML = data.works.length
+        ? '<div class="sec">「' + esc(query) + "」找到 " + data.works.length + (data.works.length >= 60 ? "+" : "") + " 部</div>" +
+          data.works.map(workCard).join("")
+        : note("目錄裡沒有符合「" + query + "」的。目錄只涵蓋你收過的作者與原作；換個說法，或用空格拆成兩個詞試試。");
+    }).catch(function (e) { if (mine === seq) main.innerHTML = note(e.message); });
+  }
 
-  function loadTopic(q) {
-    var out = document.getElementById("topicOut");
-    out.innerHTML = '<div class="spin">找書中…</div>';
-    get("/api/discover/topic?q=" + encodeURIComponent(q)).then(function (data) {
-      out.innerHTML = data.works.length
-        ? data.works.map(workCard).join("")
-        : '<div class="note">目錄裡沒有符合的。想找站上全部要等之後的全站搜尋。</div>';
-    }).catch(function (e) { out.innerHTML = '<div class="note">' + esc(e.message) + "</div>"; });
+  function renderSource() {
+    loading();
+    var mine = ++seq;
+    get("/api/discover/" + (view.kind === "artist" ? "author" : "parody") + "?name=" + encodeURIComponent(view.name))
+      .then(function (data) {
+        if (mine !== seq) return;
+        var shown = data.zh ? data.zh + "（" + data.name + "）" : data.name;
+        var head =
+          '<div class="group"><div class="group-head"><b>' + esc(shown) + "</b>" +
+          '<span class="stats">' + data.uploads + " 筆上傳，併成 " + data.works.length + " 部</span>" +
+          '<button class="follow' + (data.followed ? " on" : "") + '" data-follow="' + esc(data.kind) + "|" + esc(data.name) + '">' +
+          (data.followed ? "追蹤中" : "追蹤") + "</button></div>";
+        var body = data.works.length
+          ? data.works.map(workCard).join("")
+          : note(data.fetched_at ? "站上沒有可列的作品。" : "這個目錄還沒收到，等每日更新。");
+        main.innerHTML = head + body + "</div>" +
+          note("中文在前、新上傳在前。機翻只在沒有人工漢化時出現並標灰。");
+      }).catch(function (e) { if (mine === seq) main.innerHTML = note(e.message); });
   }
 
   function render() {
-    crumb.textContent = "延伸閱讀";
-    backBtn.style.display = "none";
-    if (view.kind) {
-      loading();
-      get("/api/discover/" + (view.kind === "artist" ? "author" : "parody") + "?name=" + encodeURIComponent(view.name))
-        .then(renderWorks)
-        .catch(function (e) { main.innerHTML = '<div class="note">' + esc(e.message) + "</div>"; });
-      return;
-    }
-    if (tab === "new") {
-      loading();
-      get("/api/discover/new").then(renderNew)
-        .catch(function (e) { main.innerHTML = '<div class="note">' + esc(e.message) + "</div>"; });
-      return;
-    }
-    renderHome();
+    var deep = !!(view.kind || query);
+    backBtn.style.display = deep ? "inline-block" : "none";
+    crumb.textContent = view.kind ? (view.kind === "artist" ? "作者" : "原作") : "找新書";
+    window.scrollTo(0, 0);
+    if (view.kind) renderSource();
+    else if (query) renderSearch();
+    else if (home) renderHome();
   }
+  function search(text) {
+    query = String(text || "").trim();
+    qBox.value = query;
+    view = { kind: "", name: "" };
+    qBox.blur();
+    render();
+  }
+
+  backBtn.addEventListener("click", function () {
+    if (view.kind) view = { kind: "", name: "" };   // 從作者頁退回搜尋結果或首頁
+    else { query = ""; qBox.value = ""; }
+    render();
+  });
+  document.getElementById("qgo").addEventListener("click", function () { search(qBox.value); });
+  qBox.addEventListener("keydown", function (e) { if (e.key === "Enter") search(qBox.value); });
+  qBox.addEventListener("search", function () { if (!qBox.value && query) search(""); });
 
   main.addEventListener("click", function (e) {
     var open = e.target.closest("[data-open]");
     if (open) { view = { kind: open.dataset.open, name: open.dataset.name }; render(); return; }
+    var chip = e.target.closest("[data-q]");
+    if (chip) { search(chip.dataset.q); return; }
+    if (e.target.closest("[data-more]")) { allAuthors = true; renderHome(); return; }
     var fol = e.target.closest("[data-follow]");
     if (fol) {
       var parts = fol.dataset.follow.split("|");
@@ -224,7 +228,10 @@
       post("/api/discover/follow", { kind: parts[0], name: parts[1], on: on }).then(function () {
         fol.classList.toggle("on", on);
         fol.textContent = on ? "追蹤中" : "追蹤";
-        toast(on ? "已追蹤，新中文本會進「新到」" : "已取消追蹤");
+        (parts[0] === "artist" ? home.authors : home.parodies).forEach(function (s) {
+          if (s.name === parts[1]) s.followed = on;
+        });
+        toast(on ? "已追蹤，他的新中文本會排在首頁" : "已取消追蹤");
       }).catch(function (err) { toast("沒成功：" + err.message); });
       return;
     }
@@ -234,27 +241,21 @@
       col.disabled = true;
       post("/api/discover/collect", { ids: ids }).then(function () {
         col.textContent = "已下單 ✓";
-        toast("收到，開始進貨（" + ids.length + " 本）"); watchStock(true);
+        toast("收到，開始進貨（" + ids.length + " 本）");
+        watchStock(true);
       }).catch(function (err) { col.disabled = false; toast("沒成功：" + err.message); });
-      return;
-    }
-    var chip = e.target.closest(".chip");
-    if (chip) {
-      var box = document.getElementById("q");
-      if (box) box.value = chip.dataset.q;
-      loadTopic(chip.dataset.q);
       return;
     }
     var hv = e.target.closest("[data-harvest]");
     if (hv) {
       hv.disabled = true;
       post("/api/discover/harvest", {}).then(function () {
-        toast("目錄收割已在背景開始，晚點回來看");
+        toast("目錄更新已在背景開始，晚點回來看");
       }).catch(function (err) { hv.disabled = false; toast("沒成功：" + err.message); });
     }
   });
 
-  // Restock progress: one line at the bottom while the worker downloads.
+  // 進貨進度：進貨員下載時，底部一行。
   var stockEl = document.getElementById("stock");
   var stockTimer = 0;
   function watchStock(justOrdered) {
@@ -278,9 +279,8 @@
   }
   watchStock(false);
 
+  loading();
   get("/api/discover/home").then(function (data) {
     home = data; render();
-  }).catch(function (e) {
-    main.innerHTML = '<div class="note">' + esc(e.message) + "</div>";
-  });
+  }).catch(function (e) { main.innerHTML = note(e.message); });
 })();
