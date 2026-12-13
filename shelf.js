@@ -25,7 +25,7 @@
     document.getElementById("deskRoot").hidden = false;
     // This file is cached by the phone for a while (and the home-screen app keeps its start page),
     // so the desk's version is asked for fresh every time: a new desk arrives on the next open.
-    var fallback = 14;
+    var fallback = 15;
     fetch("./desk-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : {}; })
       .catch(function () { return {}; })
