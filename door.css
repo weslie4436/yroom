@@ -160,7 +160,7 @@ html.need-gate, html.need-gate body { background: #a87c50; }
   background: radial-gradient(circle at 35% 30%, #fff3bf, #ffc20e 55%, #b98205);
   box-shadow: 0 0 8px rgba(255, 194, 14, 0.75), 0 1px 0 rgba(255, 236, 200, 0.35);
 }
-.hall.door2 .gate-pad { margin-top: 3.2dvh; }
+.hall.door2 .gate-pad { margin-top: 3.2dvh; touch-action: none; }
 .hall.door2 .gate-key {
   border: 0;
   padding: 0;

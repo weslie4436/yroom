@@ -244,7 +244,9 @@
   }
 
   if (padEl) {
-    padEl.addEventListener("pointerup", function (ev) {
+    // Count on touch-down: a thumb that slides a little turns into a pan and the release never arrives.
+    padEl.addEventListener("pointerdown", function (ev) {
+      if (ev.button > 0) return;
       var btn = ev.target && ev.target.closest ? ev.target.closest(".gate-key") : null;
       if (!btn || !padEl.contains(btn)) return;
       ev.preventDefault();
