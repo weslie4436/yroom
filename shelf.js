@@ -23,7 +23,13 @@
     }
     document.body.classList.add("desk-page");
     document.getElementById("deskRoot").hidden = false;
-    import("./desk/js/main.js?v=10");
+    // This file is cached by the phone for a while (and the home-screen app keeps its start page),
+    // so the desk's version is asked for fresh every time: a new desk arrives on the next open.
+    var fallback = 10;
+    fetch("./desk-version.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (j) { import("./desk/js/main.js?v=" + (parseInt(j && j.main, 10) || fallback)); });
   }
 
   window.YRoomShelf = { enterAfterGate: function () { enter(true); } };
