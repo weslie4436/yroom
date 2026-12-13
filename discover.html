@@ -20,6 +20,8 @@
   h1 small{color:var(--dim); font-weight:400; font-size:12px}
   #back{display:none; border:1px solid var(--line); background:none; color:var(--dim);
         border-radius:9px; padding:3px 12px; font-size:13px}
+  #home{margin-left:auto; color:var(--gold); text-decoration:none; font-size:13px; font-weight:400;
+        border:1px solid var(--line); border-radius:9px; padding:3px 12px}
   .tabs{display:flex; gap:4px; overflow-x:auto; scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{padding:8px 14px; border-radius:10px 10px 0 0; color:var(--dim); white-space:nowrap; cursor:pointer}
@@ -75,7 +77,7 @@
 </head>
 <body>
 <header>
-  <h1><button id="back">← 返回</button><span id="crumb">延伸閱讀</span><small id="libCount"></small></h1>
+  <h1><button id="back">← 返回</button><span id="crumb">延伸閱讀</span><small id="libCount"></small><a id="home" href="./">回書桌</a></h1>
   <div class="tabs" id="tabs">
     <div class="tab on" data-t="author">作者櫃</div>
     <div class="tab" data-t="topic">主題櫃</div>
@@ -86,7 +88,7 @@
 <main id="main"><div class="spin">載入中…</div></main>
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
-<script src="gate.js?v=1"></script>
+<script src="gate.js?v=10"></script>
 <script src="discover.js?v=1"></script>
 </body>
 </html>

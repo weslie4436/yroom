@@ -223,3 +223,6 @@ html.need-gate, html.need-gate body { background: #a87c50; }
   .hall.door2, .lb-cover, .lb-shackle { transition-duration: 0.01s; transition-delay: 0s; }
   .hall.door2:has(.gate-dots.is-bad) .lockbook { animation: none; }
 }
+
+/* entry to the discover page, sitting in the desk bar */
+.desk-bar .desk-discover { display: inline-flex; align-items: center; text-decoration: none; }
