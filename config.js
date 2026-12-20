@@ -1,1 +1,1 @@
-window.VAULT_ORIGIN = "https://freight-techrepublic-pest-inclusion.trycloudflare.com";
+window.VAULT_ORIGIN = "https://discussing-favorites-zope-selected.trycloudflare.com";
