@@ -1,5 +1,5 @@
 ---
-description: YRoom hard isolation — private vault/auth/storage must never leak to or from other Fami doors. UI vocabulary alignment only.
+description: YRoom 硬隔離：鑰匙、來源、儲存、保險庫不得與其他門面互通
 alwaysApply: true
 ---
 
@@ -15,19 +15,17 @@ YRoom 是 **私人觀看** 產品。其他 Fami 門因 bug **絕不可** 誤連�
 4. **Auth**：YRoom 鑰匙與 gate API（`/api/gate`、`/api/door` 等）僅服務 YRoom vault。禁止讀寫其他門的 token、session 或 cookie。
 5. **資料邊界**：不得假設 YRoom catalog／媒體與書櫃、相簿等 vault 互通；不得合併跨產品索引或快取。
 
-## 允許（僅無狀態 UI）
+## 唯一共用的程式
 
-- 對齊 **`fami-shared-ui`** 詞彙：返回、確認、找卡、操作卡、齒輪、首頁頭、等待三語、標準個人頁殼。
-- 對齊 **外觀與文案叫法**，不共享 gate、auth、storage、vault 實作。
-- YRoom 可無「家人」等產品功能，但 **不可** 未經使用者同意做閹割版門面（少封面、少長押、少齒輪圖示等）。
+書桌與閱讀器 `desk/`：來源在 `D:\Mybook\web\desk`，用 `D:\Mybook\tools\sync_desk.ps1` 同步過來，不要直接改這裡的。它不碰鑰匙、儲存、保險庫。其餘畫面依 YRoom 自己的設計。
 
 ## 改動前自問
 
 - 這個 diff 會不會讓 **非 YRoom** 程式碼路徑讀到 `yroom.viewKey` 或 YRoom vault？
 - 會不會把 YRoom 改成讀 **其他門** 的 storage 或 `VAULT_ORIGIN`？
-- 是否在引入「共用」模組？若是，**拒絕** — YRoom 不參與 FamiGate／共用 storage 內核。
+- 是否在引入別的門面的 gate 或儲存模組？若是，**拒絕**。
 
-任一項為「會」→ 停止，改為 YRoom 本地實作或僅做 UI 詞彙對齊。
+任一項為「會」→ 停止，改為 YRoom 本地實作。
 
 ## 交付
 
